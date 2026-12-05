@@ -20,3 +20,8 @@ Browser games for KS3 Computing about how computers store images and sound in bi
 
 ## Running it
 It's a single file with no build step. Open `index.html` in a browser.
+
+Every game has its own link, for example `index.html#px-encode` (Pixel Encoder) or `#sd-decode` (Beep Decoder). `#numbers`, `#pixels` and `#sound` open the first game of that tab.
+
+## Tests
+`node test.mjs` checks the run-length encoding code against every picture in the game.

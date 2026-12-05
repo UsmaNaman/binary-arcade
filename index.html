@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Binary Arcade</title>
+<meta name="description" content="Browser games for KS3 Computing that teach how computers store numbers, pictures and sound in binary.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,10 +19,10 @@
   --f-display:"Pixelify Sans", ui-monospace, Menlo, monospace;
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --cell:clamp(28px, 8vw, 40px);
+  --cell:clamp(26px, 8vw, 40px); --mat:#ffffff; --px-black:#1b1b1f;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root{
     --bg:#0f1220; --surface:#181c2d; --ink:#e7e9f3; --muted:#9ca3bf; --line:#2d3349;
     --accent:#8299ff; --accent-soft:#252d52; --on-accent:#0c0f1c; --wave:#fb923c;
     --good:#5ee08f; --good-bg:#13301f; --bad:#ff8080; --bad-bg:#3b1818; --px-line:#3a4160;
@@ -29,17 +30,12 @@
     color-scheme:dark;
   }
 }
-:root[data-theme="dark"]{
-  --bg:#0f1220; --surface:#181c2d; --ink:#e7e9f3; --muted:#9ca3bf; --line:#2d3349;
-  --accent:#8299ff; --accent-soft:#252d52; --on-accent:#0c0f1c; --wave:#fb923c;
-  --good:#5ee08f; --good-bg:#13301f; --bad:#ff8080; --bad-bg:#3b1818; --px-line:#3a4160;
-  --bulb:#ffcf40; --bulb-glow:#fff3c4; --bulb-off:#262b40; --bulb-rim:#ffdf80;
-  color-scheme:dark;
-}
 *{box-sizing:border-box}
+html,body{overflow-x:clip}
 body{background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.5}
 .wrap{max-width:1120px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
-h1,h2,h3{font-family:var(--f-display); font-weight:700; text-wrap:balance; margin:0; line-height:1.1}
+h1,h2,h3{font-weight:700; text-wrap:balance; margin:0; line-height:1.1}
+h1{font-family:var(--f-display)}
 p{margin:0}
 button{font:inherit; color:inherit}
 :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
@@ -54,10 +50,12 @@ button{font:inherit; color:inherit}
 .brand h1{font-size:clamp(34px, 7vw, 54px); letter-spacing:.01em}
 .brand p{color:var(--muted); margin-top:6px; max-width:60ch}
 .brand code{font-family:var(--f-mono); font-size:.88em; color:var(--ink)}
-.score{display:flex; gap:10px; font-family:var(--f-display)}
+.score{display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-family:var(--f-display)}
+.award{font-family:var(--f-body); font-size:13px; color:var(--muted)}
+.award:empty{display:none}
 .score div{background:var(--surface); border:1.5px solid var(--line); border-radius:8px; padding:6px 14px; text-align:center; min-width:84px}
 .score b{display:block; font-size:26px; line-height:1.1; font-variant-numeric:tabular-nums}
-.score span{font-family:var(--f-body); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.score span{font-family:var(--f-body); font-size:13px; color:var(--muted)}
 
 /* tabs */
 .modes{display:flex; gap:10px; border-bottom:2px solid var(--line); margin-bottom:18px}
@@ -66,6 +64,7 @@ button{font:inherit; color:inherit}
 .mode small{font-family:var(--f-mono); font-size:12px; color:var(--muted)}
 [hidden]{display:none !important}
 .games{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+.games:has(.chip:only-child){display:none}
 .chip{border:1.5px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 14px; cursor:pointer; font-weight:700; font-size:15px}
 .chip[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
 
@@ -74,18 +73,18 @@ button{font:inherit; color:inherit}
 @media (max-width:860px){ .game{grid-template-columns:minmax(0,1fr)} }
 .panel{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; min-width:0; display:flex; flex-direction:column; gap:16px}
 .panel h2{font-size:28px}
-.lede{color:var(--muted); max-width:62ch}
+.lede{color:var(--muted); max-width:62ch; text-wrap:pretty}
 .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
 .keys{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:12px}
 .keys h3{font-size:18px}
 .keys dl{margin:0; display:flex; flex-direction:column; gap:10px}
 .keys dt{font-weight:700}
-.keys dd{margin:0; color:var(--muted); font-size:15px}
+.keys dd{margin:0; color:var(--muted); font-size:15px; text-wrap:pretty}
 .formula{font-family:var(--f-mono); font-size:13.5px; background:var(--accent-soft); border-radius:8px; padding:10px 12px; color:var(--ink)}
-.eyebrow{font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700}
+.eyebrow{font-size:13px; color:var(--muted); font-weight:700}
 
 /* buttons */
-.btn{border:2px solid var(--ink); background:var(--surface); border-radius:6px; padding:8px 16px; font-weight:700; cursor:pointer; box-shadow:0 3px 0 var(--ink); transition:transform .06s, box-shadow .06s}
+.btn{white-space:nowrap; border:2px solid var(--ink); background:var(--surface); border-radius:6px; padding:8px 16px; font-weight:700; cursor:pointer; box-shadow:0 3px 0 var(--ink); transition:transform .06s, box-shadow .06s}
 .btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
 .btn.primary{background:var(--accent); color:var(--on-accent); border-color:var(--ink)}
 .btn.ghost{box-shadow:none; border-color:var(--line)}
@@ -104,15 +103,15 @@ button{font:inherit; color:inherit}
 .fb .work{display:block; font-family:var(--f-mono); font-weight:400; font-size:14px; margin-top:4px; color:var(--ink)}
 
 /* pixel boards */
-.board{display:flex; gap:12px; align-items:flex-start; max-width:100%; overflow-x:auto; padding-bottom:4px}
-.grid{display:grid; grid-template-columns:repeat(var(--cols), var(--cell)); grid-auto-rows:var(--cell); gap:2px; padding:2px; background:var(--px-line); border-radius:4px; touch-action:none; user-select:none; -webkit-user-select:none; flex:none}
+.board{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; max-width:100%; overflow-x:auto; padding-bottom:4px}
+.grid{display:grid; grid-template-columns:repeat(var(--cols), var(--cell)); grid-auto-rows:var(--cell); gap:2px; padding:2px; background:var(--px-line); border:2px solid var(--mat); border-radius:4px; touch-action:none; user-select:none; -webkit-user-select:none; flex:none}
 .px{border:0; padding:0; margin:0; border-radius:1px; cursor:crosshair; position:relative}
 .grid.static .px{cursor:default}
 .px:focus-visible{outline:3px solid var(--accent); outline-offset:-3px}
 .px.wrong{box-shadow:inset 0 0 0 3px var(--bad)}
 .codes{display:grid; grid-auto-rows:var(--cell); gap:2px; padding-block:2px; font-family:var(--f-mono); font-size:clamp(12px, 3.3vw, 15px); align-items:center; white-space:nowrap; flex:none}
 .codes .code{display:flex; align-items:center; height:100%}
-.codes input{font-family:var(--f-mono); font-size:16px; width:8.6ch; height:calc(var(--cell) - 2px); padding:0 6px; border:1.5px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); letter-spacing:.06em}
+.codes input{font-family:var(--f-mono); font-size:16px; width:11ch; height:calc(var(--cell) - 2px); padding:0 6px; border:1.5px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); letter-spacing:.06em}
 .codes input.ok{border-color:var(--good); background:var(--good-bg)}
 .codes input.bad{border-color:var(--bad); background:var(--bad-bg)}
 .codes .mark{width:1.4em; font-size:18px}
@@ -168,7 +167,7 @@ details.ascii summary{cursor:pointer; font-weight:700}
 .sliders{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px}
 .sliders label{display:flex; flex-direction:column; gap:4px; font-weight:700}
 .sliders output{font-family:var(--f-mono); font-weight:400; color:var(--muted); font-size:14px}
-.sliders input[type=range]{width:100%; accent-color:var(--accent)}
+.sliders input[type=range]{width:100%; min-height:28px; accent-color:var(--accent)}
 .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--muted)}
 .legend i{display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px}
 
@@ -190,8 +189,17 @@ details.ascii summary{cursor:pointer; font-weight:700}
 .codes input.rlein{width:15ch; text-transform:uppercase; letter-spacing:.02em}
 .codes .code.rle{letter-spacing:.02em}
 
+.linkbtn{background:none; border:0; padding:8px 0; color:inherit; font:inherit; text-decoration:underline; cursor:pointer}
 .foot{color:var(--muted); font-size:14px; padding-block:0 32px}
 @media (prefers-reduced-motion: reduce){ .btn, .bulb{transition:none} }
+@media (max-width:520px){
+  .mode small{display:none} .mode{font-size:20px}
+  .chip{min-height:44px}
+  .board:has(input) .codes{grid-auto-rows:44px}
+  .board:has(input) .codes input{height:42px}
+  .brow{grid-template-columns:36px repeat(var(--n), minmax(0,1fr)) 20px; gap:4px}
+  .playrow{width:36px; height:36px}
+}
 </style>
 </head>
 <body>
@@ -203,31 +211,32 @@ details.ascii summary{cursor:pointer; font-weight:700}
       <h1>Binary Arcade</h1>
       <p>Games for KS3 Computing. Turn 1s and 0s into pictures and sounds, then turn them back again. <code>01000010 = B</code></p>
     </div>
-    <div class="score" aria-live="polite">
+    <div class="score">
       <div><b id="score">0</b><span>Score</span></div>
       <div><b id="streak">0</b><span>Streak</span></div>
+      <p class="award" id="award" role="status"></p>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="modes" role="tablist">
-    <button class="mode" role="tab" id="tab-numbers" data-mode="numbers" aria-selected="true">Numbers <small>place value</small></button>
-    <button class="mode" role="tab" id="tab-pixels" data-mode="pixels" aria-selected="false">Pixels <small>bitmaps</small></button>
-    <button class="mode" role="tab" id="tab-sound" data-mode="sound" aria-selected="false">Sound <small>beeps &amp; samples</small></button>
+    <button class="mode" role="tab" id="tab-numbers" data-mode="numbers" aria-controls="games-numbers" aria-selected="true">Numbers <small>place value</small></button>
+    <button class="mode" role="tab" id="tab-pixels" data-mode="pixels" aria-controls="games-pixels" aria-selected="false" tabindex="-1">Pixels <small>bitmaps</small></button>
+    <button class="mode" role="tab" id="tab-sound" data-mode="sound" aria-controls="games-sound" aria-selected="false" tabindex="-1">Sound <small>beeps &amp; samples</small></button>
   </div>
 
-  <div class="games" id="games-numbers">
+  <div class="games" id="games-numbers" role="tabpanel" aria-labelledby="tab-numbers">
     <button class="chip" data-game="nm-bulbs" aria-pressed="true">Binary Bulbs</button>
   </div>
-  <div class="games" id="games-pixels" hidden>
+  <div class="games" id="games-pixels" role="tabpanel" aria-labelledby="tab-pixels" hidden>
     <button class="chip" data-game="px-decode" aria-pressed="true">Pixel Decoder</button>
     <button class="chip" data-game="px-encode" aria-pressed="false">Pixel Encoder</button>
     <button class="chip" data-game="px-studio" aria-pressed="false">Colour Studio</button>
     <button class="chip" data-game="px-rle" aria-pressed="false">RLE Squash</button>
     <button class="chip" data-game="px-size" aria-pressed="false">Image File Size</button>
   </div>
-  <div class="games" id="games-sound" hidden>
+  <div class="games" id="games-sound" role="tabpanel" aria-labelledby="tab-sound" hidden>
     <button class="chip" data-game="sd-decode" aria-pressed="true">Beep Decoder</button>
     <button class="chip" data-game="sd-maker" aria-pressed="false">Beep Maker</button>
     <button class="chip" data-game="sd-sample" aria-pressed="false">Sampling Lab</button>
@@ -348,8 +357,8 @@ details.ascii summary{cursor:pointer; font-weight:700}
       <div class="row" style="justify-content:space-between">
         <h2>Pixel Encoder</h2>
         <div class="palette">
-          <span class="sw static"><i style="background:#1b1b1f"></i><code>1</code> black</span>
-          <span class="sw static"><i style="background:#ffffff"></i><code>0</code> white</span>
+          <span class="sw static"><i style="background:var(--px-black)"></i><code>1</code> black</span>
+          <span class="sw static"><i style="background:var(--mat)"></i><code>0</code> white</span>
         </div>
       </div>
       <p class="lede">Now go the other way. Type the binary for each row of the picture. Black is 1 and white is 0. Each row needs 8 bits.</p>
@@ -546,7 +555,7 @@ details.ascii summary{cursor:pointer; font-weight:700}
 </main>
 
 <footer class="wrap foot">
-  <p>Sound starts when you press a play button, so turn your volume up. Your score is saved in this browser only.</p>
+  <p>Sound starts when you press a play button, so turn your volume up. Your score is saved in this browser only. <button class="linkbtn" id="reset-score" type="button">Reset my score</button></p>
 </footer>
 
 <script>
@@ -565,7 +574,28 @@ function showScore(){
   $('#score').textContent = score; $('#streak').textContent = streak;
   try { localStorage.setItem('binary-arcade', JSON.stringify({ score, streak })); } catch (e) {}
 }
-function award(ok){ if (ok){ streak++; score += 10 + Math.min(streak - 1, 5) * 2; } else streak = 0; showScore(); }
+let awardTimer;
+function award(ok){
+  let msg = '';
+  if (ok){ streak++; const pts = 10 + Math.min(streak - 1, 5) * 2; score += pts; msg = `+${pts} points`; }
+  else { if (streak) msg = 'Streak reset'; streak = 0; }
+  showScore();
+  $('#award').textContent = msg; clearTimeout(awardTimer); awardTimer = setTimeout(() => $('#award').textContent = '', 3000);
+}
+$('#reset-score').addEventListener('click', () => {
+  if (!confirm('Reset your score and streak?')) return;
+  score = streak = 0; showScore(); $('#award').textContent = '';
+});
+const rowList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : String(a[0]);
+const rowsText = a => (a.length > 1 ? 'rows ' : 'row ') + rowList(a);
+const wrongRows = idx => rowsText([...new Set(idx.map(i => Math.floor(i / 8) + 1))]);
+function markRow(inp, mark, state, name){
+  inp.classList.remove('ok', 'bad'); if (state) inp.classList.add(state);
+  inp.setAttribute('aria-invalid', state === 'bad');
+  inp.setAttribute('aria-label', name + (state === 'ok' ? ', correct' : state === 'bad' ? ', incorrect' : ''));
+  mark.textContent = state === 'ok' ? '✓' : state === 'bad' ? '✗' : '';
+  mark.className = 'mark ' + state;
+}
 showScore();
 function feedback(node, kind, msg, work){
   node.className = 'fb ' + kind; node.textContent = msg;
@@ -587,13 +617,20 @@ function showGame(id){
   stopAll();
   if (id !== 'nm-bulbs') bbStopTimer();
   if (id === 'sd-sample') drawScope();
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
 }
 function showMode(m){
-  $$('.mode').forEach(t => t.setAttribute('aria-selected', t.dataset.mode === m));
+  $$('.mode').forEach(t => { const on = t.dataset.mode === m; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
   Object.keys(modeGames).forEach(k => $('#games-' + k).hidden = k !== m);
   showGame(modeGames[m]);
 }
 $$('.mode').forEach(t => t.addEventListener('click', () => showMode(t.dataset.mode)));
+$('.modes').addEventListener('keydown', e => {
+  const tabs = $$('.mode'), i = tabs.indexOf(document.activeElement);
+  const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (i < 0 || n === undefined) return;
+  e.preventDefault(); const t = tabs[(n + tabs.length) % tabs.length]; t.focus(); showMode(t.dataset.mode);
+});
 $$('.chip[data-game]').forEach(c => c.addEventListener('click', () => showGame(c.dataset.game)));
 
 /* ---------- pixel data ---------- */
@@ -649,7 +686,7 @@ function makeGrid(w, h, depth, { interactive = true, brush = null, onChange = nu
     const nextVal = i => brush ? brush() : 1 - vals[i];
     g.addEventListener('pointerdown', e => {
       const c = e.target.closest('.px'); if (!c) return;
-      e.preventDefault(); down = true;
+      e.preventDefault(); down = true; g.setPointerCapture(e.pointerId);
       const i = +c.dataset.i; pv = nextVal(i); paint(i, pv);
     });
     g.addEventListener('pointermove', e => {
@@ -658,8 +695,20 @@ function makeGrid(w, h, depth, { interactive = true, brush = null, onChange = nu
       const c = t && t.closest && t.closest('.px');
       if (c && g.contains(c)) paint(+c.dataset.i, pv);
     });
-    window.addEventListener('pointerup', () => down = false);
-    window.addEventListener('pointercancel', () => down = false);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => g.addEventListener(t, () => down = false));
+    cells.forEach((c, i) => c.tabIndex = i ? -1 : 0);
+    g.addEventListener('focusin', e => {
+      const c = e.target.closest('.px'); if (!c) return;
+      cells.forEach(x => x.tabIndex = -1); c.tabIndex = 0;
+    });
+    g.addEventListener('keydown', e => {
+      const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      const f = document.activeElement.closest('.px');
+      if (!step || !f) return;
+      const i = +f.dataset.i, r = Math.floor(i / w) + step[0], c = i % w + step[1];
+      if (r < 0 || r >= h || c < 0 || c >= w) return;
+      e.preventDefault(); cells[r * w + c].focus();
+    });
     g.addEventListener('click', e => {
       if (e.detail !== 0) return; // keyboard activation only
       const c = e.target.closest('.px'); if (!c) return;
@@ -669,7 +718,7 @@ function makeGrid(w, h, depth, { interactive = true, brush = null, onChange = nu
   return {
     el: g, vals,
     set(arr){ arr.forEach((v, i) => { vals[i] = v; draw(i); }); onChange && onChange(); },
-    mark(idx){ idx.forEach(i => cells[i].classList.add('wrong')); }
+    mark(idx){ idx.forEach(i => { cells[i].classList.add('wrong'); cells[i].setAttribute('aria-label', cells[i].getAttribute('aria-label') + ', wrong'); }); }
   };
 }
 function palette(container, depth, { selected = null, onPick = null } = {}){
@@ -707,6 +756,7 @@ function decNew(){
   $('#dec-fb').textContent = ''; $('#dec-fb').className = 'fb';
 }
 $('#dec-check').addEventListener('click', () => {
+  if (!dec.grid.vals.some(Boolean)) return feedback($('#dec-fb'), 'info', 'Paint some pixels first.');
   const target = toVals(dec.img.rows), wrong = [];
   target.forEach((v, i) => { if (dec.grid.vals[i] !== v) wrong.push(i); });
   dec.grid.mark(wrong);
@@ -714,7 +764,7 @@ $('#dec-check').addEventListener('click', () => {
     feedback($('#dec-fb'), 'ok', `You decoded it. It’s a ${dec.img.name}!`);
     if (!dec.solved){ dec.solved = true; award(true); }
   } else {
-    feedback($('#dec-fb'), 'bad', `${wrong.length} pixel${wrong.length > 1 ? 's don’t' : ' doesn’t'} match yet. Look for the red outlines.`);
+    feedback($('#dec-fb'), 'bad', `${wrong.length} pixel${wrong.length > 1 ? 's don’t' : ' doesn’t'} match yet. Look for the red outlines in ${wrongRows(wrong)}.`);
     award(false);
   }
 });
@@ -727,14 +777,12 @@ decNew();
 
 /* ---------- Pixel Encoder ---------- */
 const enc = { img: null, inputs: [], marks: [], solved: false, last: -1 };
-function encMark(r, state){
-  enc.inputs[r].className = state;
-  enc.marks[r].textContent = state === 'ok' ? '✓' : state === 'bad' ? '✗' : '';
-  enc.marks[r].className = 'mark ' + state;
-}
+const encMark = (r, state) => markRow(enc.inputs[r], enc.marks[r], state, `Row ${r + 1} binary`);
+const encAllRight = () => enc.inputs.every((x, i) => x.value === enc.img.rows[i]);
 function encWin(){
-  feedback($('#enc-fb'), 'ok', `All 8 rows are right. You turned a ${enc.img.name} into 64 bits.`);
+  feedback($('#enc-fb'), 'ok', `All 8 rows are right. You turned a ${enc.img.name} into 64 bits. Press New picture to try another.`);
   if (!enc.solved){ enc.solved = true; award(true); }
+  $('#enc-next').focus();
 }
 function encNew(){
   let i; do { i = rand(IMG1.length); } while (i === enc.last);
@@ -751,9 +799,11 @@ function encNew(){
     inp.addEventListener('input', () => {
       inp.value = inp.value.replace(/[^01]/g, '').slice(0, 8);
       const ok = inp.value === enc.img.rows[r];
-      encMark(r, ok ? 'ok' : '');
-      if (ok && enc.inputs.every((x, i) => x.value === enc.img.rows[i])) encWin();
-      if (inp.value.length === 8 && enc.inputs[r + 1]) enc.inputs[r + 1].focus();
+      encMark(r, ok ? 'ok' : inp.value.length === 8 ? 'bad' : '');
+      if (encAllRight()) return encWin();
+      if (enc.solved){ $('#enc-fb').className = 'fb'; $('#enc-fb').textContent = ''; }
+      const next = enc.inputs[r + 1];
+      if (ok && next && !next.value) next.focus();
     });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); (enc.inputs[r + 1] || $('#enc-check')).focus(); } });
     const mark = el('span', 'mark'); mark.setAttribute('aria-hidden', 'true'); enc.marks.push(mark);
@@ -764,15 +814,18 @@ function encNew(){
   $('#enc-fb').className = 'fb'; $('#enc-fb').textContent = '';
 }
 $('#enc-check').addEventListener('click', () => {
+  if (enc.inputs.every(x => !x.value)) return feedback($('#enc-fb'), 'info', 'Type the binary for each row first.');
   let right = 0;
-  enc.inputs.forEach((inp, r) => { const ok = inp.value === enc.img.rows[r]; encMark(r, ok ? 'ok' : 'bad'); if (ok) right++; });
+  const bad = [];
+  enc.inputs.forEach((inp, r) => { const ok = inp.value === enc.img.rows[r]; encMark(r, ok ? 'ok' : 'bad'); if (ok) right++; else bad.push(r + 1); });
   if (right === 8) encWin();
   else {
-    feedback($('#enc-fb'), 'bad', `${right} of 8 rows are right. Fix the red rows. Check each one has 8 bits.`);
+    feedback($('#enc-fb'), 'bad', `${right} of 8 rows are right. Fix ${rowsText(bad)}. Check each one has 8 bits.`);
     award(false);
   }
 });
-$('#enc-hint').addEventListener('click', () => { enc.inputs[0].value = enc.img.rows[0]; encMark(0, 'ok'); enc.inputs[1].focus(); });
+$('#enc-hint').addEventListener('click', () => { enc.inputs[0].value = enc.img.rows[0]; encMark(0, 'ok');
+  if (encAllRight()) encWin(); else enc.inputs[1].focus(); });
 $('#enc-next').addEventListener('click', encNew);
 encNew();
 
@@ -1095,7 +1148,6 @@ $$('[data-preset]').forEach(b => b.addEventListener('click', () => {
 }));
 window.addEventListener('resize', drawScope);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawScope);
-new MutationObserver(drawScope).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ---------- Binary Bulbs ---------- */
 const bb = { mode: 'make', n: 8, bits: [], target: 0, locked: false, running: false, end: 0, count: 0, tick: null };
@@ -1149,8 +1201,8 @@ function bbWin(){
   bb.locked = true; bbRender();
   feedback($('#bb-fb'), 'ok', `Correct! ${bb.bits.join('')} is ${bb.target}.`);
   award(true);
+  bb.next = setTimeout(() => { if (bb.locked) bbNew(); }, bb.running ? 700 : 1400);
   if (bb.running){ bb.count++; bbClock(); }
-  setTimeout(() => { if (bb.locked) bbNew(); }, bb.running ? 700 : 1400);
 }
 $('#bb-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -1173,7 +1225,7 @@ function bbStopTimer(){
   $('#bb-timer').textContent = 'Start 60-second challenge';
 }
 function bbFinish(){
-  bbStopTimer();
+  bbStopTimer(); clearTimeout(bb.next);
   let best = 0;
   try { best = +localStorage.getItem(bbBestKey()) || 0; if (bb.count > best) localStorage.setItem(bbBestKey(), bb.count); } catch (e) {}
   $('#bb-clock').textContent = `Time! ${bb.count} solved`;
@@ -1221,7 +1273,9 @@ function rleDecode(s){
   for (const m of s.matchAll(/(\d+)([WB])/g)){ const k = +m[1]; if (k < 1 || k > 8) return null; out += (m[2] === 'B' ? '1' : '0').repeat(k); }
   return out;
 }
-const rl = { mode: 'squash', img: null, grid: null, inputs: [], solved: false, last: -1 };
+const rl = { mode: 'squash', img: null, grid: null, inputs: [], marks: [], solved: false, last: -1 };
+const rlMark = (r, state) => markRow(rl.inputs[r], rl.marks[r], state, `Row ${r + 1} runs`);
+const rlAllRight = () => rl.inputs.every((x, i) => rleDecode(x.value) === rl.img.rows[i]);
 function rlNew(){
   let i; do { i = rand(RLE_BANK.length); } while (i === rl.last);
   rl.last = i; rl.img = RLE_BANK[i]; rl.solved = false;
@@ -1232,13 +1286,20 @@ function rlNew(){
     $('#rl-lede').textContent = 'Write each row as runs: how many pixels, then W for white or B for black. A row of WWWBBBBW becomes 3W 4B 1W.';
     rl.grid = makeGrid(8, 8, 1, { interactive: false });
     rl.grid.set(toVals(rl.img.rows));
+    rl.marks = [];
     rl.inputs = rl.img.rows.map((_, r) => {
       const inp = el('input', 'rlein'); inp.id = 'rl-row-' + r;
       Object.assign(inp, { maxLength: 24, autocomplete: 'off', spellcheck: false, placeholder: r === 0 ? 'e.g. 3W 4B 1W' : '' });
       inp.setAttribute('aria-label', `Row ${r + 1} runs`);
-      inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^0-9WB ]/g, ''); inp.classList.remove('ok', 'bad'); });
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.toUpperCase().replace(/[^0-9WB ]/g, '');
+        const ok = rleDecode(inp.value) === rl.img.rows[r];
+        rlMark(r, ok ? 'ok' : '');
+        if (ok && rlAllRight()) $('#rl-check').click();
+      });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); (rl.inputs[r + 1] || $('#rl-check')).focus(); } });
-      const wrap = el('div', 'code'); wrap.append(inp); codes.append(wrap);
+      const mark = el('span', 'mark'); mark.setAttribute('aria-hidden', 'true'); rl.marks.push(mark);
+      const wrap = el('div', 'code'); wrap.append(inp, mark); codes.append(wrap);
       return inp;
     });
     board.append(rl.grid.el, codes);
@@ -1265,11 +1326,14 @@ function rlStats(){
 }
 $('#rl-check').addEventListener('click', () => {
   const fb = $('#rl-fb');
+  if (rl.mode === 'squash' ? rl.inputs.every(x => !x.value) : !rl.grid.vals.some(Boolean))
+    return feedback(fb, 'info', rl.mode === 'squash' ? 'Type the runs for each row first.' : 'Paint some pixels first.');
   if (rl.mode === 'squash'){
-    let right = 0, long = 0;
+    let right = 0, long = 0; const bad = [];
     rl.inputs.forEach((inp, r) => {
       const ok = rleDecode(inp.value) === rl.img.rows[r];
-      inp.classList.toggle('ok', ok); inp.classList.toggle('bad', !ok);
+      rlMark(r, ok ? 'ok' : 'bad');
+      if (!ok) bad.push(r + 1);
       if (ok){ right++; if ((inp.value.match(/[WB]/g) || []).length > runsOf(rl.img.rows[r]).length) long++; }
     });
     if (right === 8){
@@ -1277,7 +1341,7 @@ $('#rl-check').addEventListener('click', () => {
       if (!rl.solved){ rl.solved = true; award(true); }
       rlStats();
     } else {
-      feedback(fb, 'bad', `${right} of 8 rows are right. Check that each red row adds up to 8 pixels.`);
+      feedback(fb, 'bad', `${right} of 8 rows are right. Check that ${rowsText(bad)} ${bad.length > 1 ? 'add' : 'adds'} up to 8 pixels.`);
       award(false);
     }
   } else {
@@ -1289,13 +1353,14 @@ $('#rl-check').addEventListener('click', () => {
       if (!rl.solved){ rl.solved = true; award(true); }
       rlStats();
     } else {
-      feedback(fb, 'bad', `${wrong.length} pixel${wrong.length > 1 ? 's don’t' : ' doesn’t'} match yet. Look for the red outlines.`);
+      feedback(fb, 'bad', `${wrong.length} pixel${wrong.length > 1 ? 's don’t' : ' doesn’t'} match yet. Look for the red outlines in ${wrongRows(wrong)}.`);
       award(false);
     }
   }
 });
 $('#rl-hint').addEventListener('click', () => {
-  const inp = rl.inputs[0]; inp.value = rleText(rl.img.rows[0]); inp.classList.add('ok'); rl.inputs[1].focus();
+  rl.inputs[0].value = rleText(rl.img.rows[0]); rlMark(0, 'ok');
+  if (rlAllRight()) $('#rl-check').click(); else rl.inputs[1].focus();
 });
 $('#rl-next').addEventListener('click', rlNew);
 $$('#rl-mode button').forEach(b => b.addEventListener('click', () => {
@@ -1303,9 +1368,14 @@ $$('#rl-mode button').forEach(b => b.addEventListener('click', () => {
 }));
 rlNew();
 
-/* deep links: #numbers, #pixels or #sound */
-const startMode = location.hash.slice(1);
-showMode(modeGames[startMode] ? startMode : 'numbers');
+/* deep links: #numbers, #pixels, #sound or a game id such as #px-encode */
+function route(){
+  const h = location.hash.slice(1), g = document.getElementById(h);
+  if (g && g.classList.contains('game')){ showMode(modeOf(h)); showGame(h); }
+  else showMode(modeGames[h] ? h : 'numbers');
+}
+window.addEventListener('hashchange', route);
+route();
 </script>
 </body>
 </html>
